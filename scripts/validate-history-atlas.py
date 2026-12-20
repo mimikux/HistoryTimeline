@@ -43,7 +43,7 @@ def check_local():
     match=re.search(r'<meta name="history-build" content="([^"]+)">',text)
     require(bool(match),"Missing history-build version marker")
     version=match.group(1)
-    require(re.fullmatch(r"v9\.2-cloud-\d+",version) is not None,"Unexpected app version")
+    require(re.fullmatch(r"v9\.2-cloud-[0-9]+(?:\.[0-9]+)*",version) is not None,"Unexpected app version")
     require(worker.startswith("const HISTORY_DOCUMENT="),"Worker lost original HTML wrapper")
     decoder=json.JSONDecoder()
     embedded,end=decoder.raw_decode(worker[len("const HISTORY_DOCUMENT="):])
