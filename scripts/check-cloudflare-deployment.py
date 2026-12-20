@@ -46,7 +46,7 @@ def check_project(baseline_id=None):
 
 def verify_deployment(branch,commit,environment,tries=10):
     for attempt in range(tries):
-        deployments=api("/deployments?per_page=50")
+        deployments=api("/deployments?per_page=10")
         matches=[d for d in deployments if metadata(d).get("branch")==branch
                  and d.get("environment")==environment
                  and (not metadata(d).get("commit_hash") or metadata(d).get("commit_hash").lower()==commit.lower())]
