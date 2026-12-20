@@ -1,6 +1,6 @@
 # History Atlas — GitHub Actions × Cloudflare Pages Deployment SOP
 
-**Migration status:** prepared on `migration/github-actions-cloudflare-20261220`; **NOT considered migrated** until GitHub Actions Preview + Production have been observed successful and independently checked. See the migration evidence section; do not mark completed on file creation alone.
+**Migration status: completed and verified on 2026-12-20.** The existing Pages project now uses GitHub Actions + pinned Wrangler for frontend releases. The GitHub release workflow is the normal path; historical Direct Upload rollback remains contingency only.
 
 ## Sources and preservation
 
@@ -48,6 +48,20 @@ Verify that GitHub Actions is enabled in the repository (Settings → Actions �
 3. Review actual Actions run and public production response before reporting completion. Do not clear local browser storage, reset Supabase, change domain, or break Owner auth.
 4. A deployment regression requires a verified prior source and rollback under this same workflow or an authorized Cloudflare rollback, without touching Supabase data.
 
+## Verified first GitHub Actions migration release (2026-12-20)
+
+- GitHub `main` commit: `968447b37404622a9a48fb0814504b93a57c37b0`, safely fast-forwarded from the confirmed backup. No frontend HTML or Worker source changes were made by the migration.
+- [Successful migration-branch Preview run](https://github.com/mimikux/HistoryTimeline/actions/runs/50615635337): all checks passed, including read-only live baseline, Cloudflare project and Functions preflight, Wrangler Preview deploy, API readback, exact public HTML bytes and build header. Production publish skipped on non-main branch as designed.
+- [Successful main Production workflow](https://github.com/mimikux/HistoryTimeline/actions/runs/50615731435): all Preview and Production steps passed on first attempt.
+- Main run Preview ID: `f984594e-f921-4a82-a303-74275704ec09`; preview alias: https://ci-968447b37404.history-timeline-cfb.pages.dev/ .
+- Main run Production ID (Cloudflare canonical): `f393d9c2-0882-4135-a98c-19076b37ba0a`; original URL: https://history-timeline-cfb.pages.dev/ .
+- API confirmed `uses_functions:true` on Preview and Production, deployment environment `production`, branch `main`, and canonical Production ID matches release.
+- GET `/` and GET `/index.html` returned HTML **identical to the GitHub source at the byte level**, `x-history-build: v9.2-cloud-1.9`, `Content-Type: text/html`; HEAD build header matched.
+- Source `index.html` and archived complete `deployment/_worker.js` were verified to match deterministically. No Supabase SQL, event modification, data migration or Owner-authenticated write test occurred.
+- Previous confirmed rollback: Cloudflare Production `87183b06-4b74-49ec-ad38-cb6c7b075a0c` (Cloud 1.9 previous Direct Upload).
+- Future releases: **GitHub Actions only** for frontend; no Cloudflare Connector direct upload and no Supabase bridge. Keep the same domain, preserve Worker and bindings. A new `main` push triggers preview validation before production.
+- While the workflow verifies deployed Worker mode, full inventory of unrelated historical Pages Function endpoints and authenticated Owner UI testing were **not** independently established in this migration; investigate separately when modifying server-side behavior.
+
 ## Migration evidence
 
 | Check | Result |
@@ -55,10 +69,10 @@ Verify that GitHub Actions is enabled in the repository (Settings → Actions �
 | Historical GitHub Cloud 1.9 frontend and Worker available | Confirmed at migration preparation |
 | Matching Worker/HTML deterministic build script | Prepared |
 | GitHub Actions Preview / Production workflow | Prepared |
-| GitHub Actions secret configuration | **Pending owner verification** |
-| Read-only live baseline via GitHub Actions | **Pending CI run** |
-| Preview API, Worker compilation and remote bytes | **Pending CI run** |
-| Production deployment on original URL | **Not performed during preparation** |
-| Production live byte verification and Owner UI smoke test | **Pending** |
+| GitHub Actions secret configuration | **Verified in the HistoryTimeline repository, job passed** |
+| Read-only live baseline via GitHub Actions | **Passed** (matched previous GitHub Cloud 1.9 HTML bytes and version header) |
+| Preview API, Worker compilation and remote bytes | **Passed** (Preview `f984594e-f921-4a82-a303-74275704ec09`, Functions enabled) |
+| Production deployment on original URL | **Passed** (Production `f393d9c2-0882-4135-a98c-19076b37ba0a`) |
+| Production live byte verification and Owner UI smoke test | **HTML bytes, version header, GET `/`, GET `/index.html`, HEAD passed**; authenticated Owner save not performed |
 
 **Rollback:** retain old historical Pages production deployment `87183b06-4b74-49ec-ad38-cb6c7b075a0c` as the last previously recorded Cloud 1.9 release, subject to verifying it remains available. Source repository history retains the pre-migration Worker and HTML.
